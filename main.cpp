@@ -355,6 +355,12 @@ int main(int argc, char** argv) {
     printf("[terrain_analysis] Started. Listening on '%s' and '%s', publishing to '%s'\n",
            odometry_topic.c_str(), registered_scan_topic.c_str(), terrain_map_topic.c_str());
 
+    // NativeModule.start() in Python reads stderr for this marker and only
+    // returns once it sees it. Without this, upstream publishers can race
+    // ahead and emit messages before our LCM subscriptions are live.
+    fprintf(stderr, "[DIMOS_NATIVE_READY]\n");
+    fflush(stderr);
+
     // --- Main loop at ~100 Hz ---
     bool running = true;
     while (running) {
